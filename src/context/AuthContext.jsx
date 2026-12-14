@@ -150,6 +150,16 @@ export function AuthProvider({ children }) {
     setSupportPermissions([]);
   }, []);
 
+  const setCustomerSession = useCallback((nextSession) => {
+    setSession(nextSession ?? null);
+    setUser(nextSession?.user ?? null);
+    setIsAdmin(false);
+    setAdminPermissions([]);
+    setIsSupportStaff(false);
+    setSupportPermissions([]);
+    setLoading(false);
+  }, []);
+
   const refreshSession = useCallback(async () => {
     const { data, error } = await refreshCustomerSession();
     if (error) throw error;
@@ -170,7 +180,8 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(session?.user),
     signOut,
     refreshSession,
-  }), [session, user, isAdmin, adminPermissions, isSupportStaff, supportPermissions, loading, signOut, refreshSession]);
+    setCustomerSession,
+  }), [session, user, isAdmin, adminPermissions, isSupportStaff, supportPermissions, loading, signOut, refreshSession, setCustomerSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
