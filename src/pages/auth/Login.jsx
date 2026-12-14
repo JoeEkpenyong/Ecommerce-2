@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../components/auth/AuthLayout.jsx';
 import { loginCustomer, friendlyAuthError } from '../../services/authService.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { setCustomerSession } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -20,8 +22,9 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const { error } = await loginCustomer({ email, password });
+      const { data, error } = await loginCustomer({ email, password });
       if (error) throw error;
+      setCustomerSession(data.session);
       navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (error) {
       setMessage(friendlyAuthError(error));
