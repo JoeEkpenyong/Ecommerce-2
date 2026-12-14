@@ -32,7 +32,7 @@ export default function AppRoutes() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/checkout" element={<Checkout />} />
-          <Route path="/account" element={<AccountPage />} />
+          <Route path="/account" element={<Navigate to="/account/profile" replace />} />
           <Route path="/account/profile" element={<AccountPage section="profile" />} />
           <Route path="/account/addresses" element={<AccountPage section="addresses" />} />
           <Route path="/account/orders" element={<AccountPage section="orders" />} />
