@@ -39,10 +39,10 @@ begin
   if not (public.admin_has_permission('disputes.manage') or public.admin_has_permission('settings.manage')) then
     raise exception 'Dispute policy management permission required.' using errcode='42501';
   end if;
-  if jsonb_typeof(p_policy) <> 'object' then
+  if jsonb_typeof(p_policy) is distinct from 'object' then
     raise exception 'Dispute policy must be a JSON object.';
   end if;
-  if jsonb_typeof(p_policy->'enabled') not in ('boolean') then
+  if jsonb_typeof(p_policy->'enabled') is distinct from 'boolean' then
     raise exception 'Dispute submissions must have an enabled or disabled setting.';
   end if;
   if coalesce((p_policy->>'delivered_order_deadline_days')::integer, 0) not between 1 and 180 then
@@ -183,6 +183,12 @@ begin
 
   return new;
 end;
-$$;
+$;
+
+-- Ensure the customer submission guard is attached to every new dispute.
+drop trigger if exists validate_customer_dispute_owner on public.disputes;
+create trigger validate_customer_dispute_owner
+before insert on public.disputes
+for each row execute function public.validate_customer_dispute_ownership();
 
 commit;
