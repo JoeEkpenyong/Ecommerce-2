@@ -21,6 +21,7 @@ export function AuthProvider({ children }) {
   const [supportPermissions, setSupportPermissions] = useState([]);
   const [loading, setLoading] = useState(Boolean(supabase));
   const roleRequest = useRef(0);
+  const sessionEventVersion = useRef(0);
 
   const loadRole = useCallback(async (currentUser) => {
     const requestId = ++roleRequest.current;
@@ -91,15 +92,20 @@ export function AuthProvider({ children }) {
 
     let active = true;
 
-    const applySession = async (nextSession) => {
-      if (!active) return;
-      setSession(nextSession);
+    const applySession = async (nextSession, version) => {
+      if (!active || version !== sessionEventVersion.current) return;
+
+      setSession(nextSession ?? null);
       setUser(nextSession?.user ?? null);
       setLoading(true);
+
       const roleCheck = await loadRole(nextSession?.user ?? null);
-      if (active && nextSession?.user && (roleCheck === true || roleCheck === null)) {
+      if (!active || version !== sessionEventVersion.current) return;
+
+      if (nextSession?.user && (roleCheck === true || roleCheck === null)) {
         // The storefront is customer-only. Remove administrator or unverifiable sessions.
         await supabase.auth.signOut({ scope: 'local' });
+        if (!active || version !== sessionEventVersion.current) return;
         setSession(null);
         setUser(null);
         setIsAdmin(false);
@@ -107,16 +113,28 @@ export function AuthProvider({ children }) {
         setIsSupportStaff(false);
         setSupportPermissions([]);
       }
-      if (active) setLoading(false);
+
+      if (active && version === sessionEventVersion.current) setLoading(false);
     };
 
+    // Subscribe before reading the initial session so an older getSession()
+    // response cannot overwrite a newer sign-in event.
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      const version = ++sessionEventVersion.current;
+      Promise.resolve().then(() => applySession(nextSession, version));
+    });
+
+    const initialVersion = sessionEventVersion.current;
     supabase.auth.getSession()
       .then(({ data, error }) => {
         if (error) throw error;
-        return applySession(data.session);
+        if (active && initialVersion === sessionEventVersion.current) {
+          return applySession(data.session, initialVersion);
+        }
+        return undefined;
       })
       .catch(() => {
-        if (active) {
+        if (active && initialVersion === sessionEventVersion.current) {
           setSession(null);
           setUser(null);
           setIsAdmin(false);
@@ -127,13 +145,9 @@ export function AuthProvider({ children }) {
         }
       });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      // Defer Supabase calls until after its auth callback has completed.
-      Promise.resolve().then(() => applySession(nextSession));
-    });
-
     return () => {
       active = false;
+      sessionEventVersion.current += 1;
       roleRequest.current += 1;
       authListener.subscription.unsubscribe();
     };
