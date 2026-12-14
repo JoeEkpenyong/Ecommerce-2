@@ -56,6 +56,23 @@ async function uploadFiles(files, type) {
   return uploaded.map((item) => item.path);
 }
 
+function disputeDeadline(order, policy = {}) {
+  if (['pending_payment', 'cancelled'].includes(order.status) || policy.enabled === false) return null;
+  const shipments = order.shipments || [];
+  const deliveredAt = shipments.map((shipment) => shipment.delivered_at).filter(Boolean).sort().at(-1)
+    || (order.status === 'delivered' ? order.updated_at : null);
+  const expectedAt = shipments.map((shipment) => shipment.estimated_delivery_at).filter(Boolean).sort().at(-1);
+  const days = deliveredAt
+    ? Number(policy.delivered_order_deadline_days ?? policy.submission_window_days ?? 30)
+    : expectedAt
+      ? Number(policy.non_delivery_grace_days ?? 3)
+      : Number(policy.non_delivery_fallback_days ?? policy.non_delivery_deadline_days ?? 45);
+  const reference = deliveredAt || expectedAt || order.created_at;
+  if (!reference || !Number.isFinite(days) || days < 1) return null;
+  const deadline = new Date(new Date(reference).getTime() + days * 86400000);
+  return deadline.getTime() >= Date.now() ? { deadline, basis: deliveredAt ? 'delivery' : expectedAt ? 'estimated delivery' : 'order date' } : null;
+}
+
 function canReturn(order, item, policy) {
   if (!['delivered','return_requested','returned','refund_processing','refunded'].includes(order.status)) return false;
   const deliveredAt = order.shipments?.map((shipment) => shipment.delivered_at).filter(Boolean).sort().at(-1) || order.updated_at;
@@ -97,6 +114,9 @@ export default function CustomerSupportCases() {
       .map((item) => ({ ...item, order_number: order.order_number, order_id: order.id }))
   );
   const selectedReturnItem = eligibleItems.find((item) => item.id === returnForm.orderItemId);
+  const eligibleDisputeOrders = workspace.orders.filter((order) => disputeDeadline(order, workspace.disputePolicy));
+  const selectedDisputeDeadline = eligibleDisputeOrders.find((order) => order.id === disputeForm.orderId);
+
   const activeEvidenceRequests = workspace.evidenceRequests.filter((item) => item.status === 'pending');
 
   const createReturn = async (event) => {
@@ -202,13 +222,15 @@ export default function CustomerSupportCases() {
         ? <p>Dispute submissions are temporarily disabled. Please contact SHOP.CO support if you need help with an existing order.</p>
         : <p>Submission deadlines: delivered orders — {workspace.disputePolicy.delivered_order_deadline_days ?? workspace.disputePolicy.submission_window_days ?? 30} days after delivery; orders not yet delivered — {workspace.disputePolicy.non_delivery_grace_days ?? 3} days after the estimated delivery date. If no delivery estimate is available, the fallback deadline is {workspace.disputePolicy.non_delivery_fallback_days ?? workspace.disputePolicy.non_delivery_deadline_days ?? 45} days after ordering. The database checks the deadline when you submit.</p>}
       <form className="account-form" onSubmit={createDispute}>
-        <label className="field-full">Order<select required value={disputeForm.orderId} onChange={(event) => setDisputeForm((current) => ({ ...current, orderId: event.target.value, orderItemId: '' }))}><option value="">Select an order</option>{workspace.orders.map((order) => <option key={order.id} value={order.id}>{order.order_number} · {label(order.status)}</option>)}</select></label>
+        <label className="field-full">Order<select required value={disputeForm.orderId} onChange={(event) => setDisputeForm((current) => ({ ...current, orderId: event.target.value, orderItemId: '' }))}><option value="">Select an eligible order</option>{eligibleDisputeOrders.map((order) => <option key={order.id} value={order.id}>{order.order_number} · {label(order.status)}</option>)}</select></label>
         <label className="field-full">Affected product (optional)<select value={disputeForm.orderItemId} onChange={(event) => setDisputeForm((current) => ({ ...current, orderItemId: event.target.value }))}><option value="">Entire order / delivery</option>{(workspace.orders.find((order) => order.id === disputeForm.orderId)?.order_items || []).map((item) => <option key={item.id} value={item.id}>{item.product_name}</option>)}</select></label>
         <label>Category<select value={disputeForm.category} onChange={(event) => setDisputeForm((current) => ({ ...current, category: event.target.value }))}>{DISPUTE_REASONS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select></label>
         <label>Requested resolution<select value={disputeForm.resolution} onChange={(event) => setDisputeForm((current) => ({ ...current, resolution: event.target.value }))}><option value="full_refund">Full refund</option><option value="partial_refund">Partial refund</option><option value="replacement">Replacement</option><option value="return_and_refund">Return and refund</option><option value="other">Other</option></select></label>
         <label className="field-full">Describe what happened<textarea rows="5" minLength={10} maxLength={5000} required value={disputeForm.description} onChange={(event) => setDisputeForm((current) => ({ ...current, description: event.target.value }))} /></label>
         <label className="field-full">Supporting images or PDF (up to 5 files)<input name="evidence" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" /></label>
-        <button className="account-primary" disabled={busy || !workspace.orders.length || workspace.disputePolicy.enabled === false}>Submit dispute</button>
+        {selectedDisputeDeadline && <p className="field-full">Submission deadline for this order: {selectedDisputeDeadline.deadline.toLocaleString()} ({selectedDisputeDeadline.basis}).</p>}
+        <button className="account-primary" disabled={busy || !eligibleDisputeOrders.length || !disputeForm.orderId || workspace.disputePolicy.enabled === false}>Submit dispute</button>
+        {!eligibleDisputeOrders.length && workspace.disputePolicy.enabled !== false && <p>No orders are currently within the dispute submission deadlines.</p>}
       </form>
     </section>
 
