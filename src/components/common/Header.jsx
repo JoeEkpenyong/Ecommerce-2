@@ -86,6 +86,8 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [accountMenuError, setAccountMenuError] = useState('');
   const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [cartCount, setCartCount] = useState(() =>
     readCart().reduce((total, item) => total + (Number(item.quantity) || 0), 0),
@@ -111,7 +113,7 @@ export default function Header() {
   }, []);
 
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, signOut } = useAuth();
   const storeContent = homepageContent?.store || {};
   const navigationItems = Array.isArray(storeContent.navigation) && storeContent.navigation.length
     ? storeContent.navigation
@@ -132,6 +134,18 @@ export default function Header() {
     setMenuOpen(false);
     setShopOpen(false);
     setSearchOpen(false);
+    setAccountMenuOpen(false);
+  };
+
+  const handleSignOut = async () => {
+    setAccountMenuError('');
+    try {
+      await signOut();
+      closeMenu();
+      navigate('/');
+    } catch (error) {
+      setAccountMenuError(error.message || 'We could not sign you out. Please try again.');
+    }
   };
 
   const submitSearch = (event) => {
@@ -189,9 +203,54 @@ export default function Header() {
               <CartIcon />
               <span className="cart-count-badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>
             </Link>
-            <Link className="icon-button account-link" to={user ? (isAdmin ? "/admin" : "/account/profile") : "/login"} aria-label={user ? "Your account" : "Log in"}>
-              <AccountIcon />
-            </Link>
+            <div className="account-menu-wrap">
+              <button
+                className="icon-button account-link"
+                type="button"
+                aria-label={user ? "Open your account menu" : "Open sign-in menu"}
+                aria-expanded={accountMenuOpen}
+                aria-controls="customer-account-menu"
+                onClick={() => setAccountMenuOpen((open) => !open)}
+              >
+                <AccountIcon />
+              </button>
+              {accountMenuOpen && (
+                <div className="account-dropdown" id="customer-account-menu">
+                  {user ? (
+                    <>
+                      <div className="account-dropdown-heading">
+                        <strong>{user.user_metadata?.full_name || user.email?.split('@')[0] || 'SHOP.CO customer'}</strong>
+                        <span>{user.email}</span>
+                      </div>
+                      <div className="account-dropdown-links">
+                        <Link to="/account/profile" onClick={closeMenu}>My Profile</Link>
+                        <Link to="/account/orders" onClick={closeMenu}>My Orders</Link>
+                        <Link to="/account/reviews" onClick={closeMenu}>Pending Reviews</Link>
+                        <Link to="/account/disputes" onClick={closeMenu}>Disputes</Link>
+                        <Link to="/wishlist" onClick={closeMenu}>Saved Items</Link>
+                        <Link to="/account/addresses" onClick={closeMenu}>Address Book</Link>
+                        <Link to="/account/notifications" onClick={closeMenu}>Notifications</Link>
+                        <Link to="/account/support-requests" onClick={closeMenu}>Returns &amp; Support</Link>
+                        <Link to="/account/security" onClick={closeMenu}>Sign-in &amp; Security</Link>
+                      </div>
+                      {accountMenuError && <p className="account-dropdown-error" role="alert">{accountMenuError}</p>}
+                      <button className="account-dropdown-signout" type="button" onClick={handleSignOut}>Log Out</button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="account-dropdown-heading">
+                        <strong>Welcome to SHOP.CO</strong>
+                        <span>Sign in to manage your account and orders.</span>
+                      </div>
+                      <div className="account-dropdown-auth">
+                        <Link to="/login" onClick={closeMenu}>Sign In</Link>
+                        <Link to="/register" onClick={closeMenu}>Create Account</Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
