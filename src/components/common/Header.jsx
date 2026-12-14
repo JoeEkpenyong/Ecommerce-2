@@ -240,8 +240,7 @@ export default function Header() {
                   {user ? (
                     <>
                       <div className="account-dropdown-heading">
-                        <strong>{user.user_metadata?.full_name || user.email?.split('@')[0] || 'SHOP.CO customer'}</strong>
-                        <span>{user.email}</span>
+                        <strong>Hi, {user.user_metadata?.full_name?.trim()?.split(/\s+/)[0] || user.email?.split('@')[0] || 'there'}</strong>
                       </div>
                       <div className="account-dropdown-links">
                         <Link to="/account" onClick={closeMenu}>My Account</Link>
