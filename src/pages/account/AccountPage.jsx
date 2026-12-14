@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { money } from '../../services/storeService.js';
 import { addToCart, getProducts, getProductAvailability, readCart, saveCart } from '../../data/products.js';
@@ -41,6 +41,7 @@ const imageFor = (product) => product?.image_url || product?.images?.[0] || '/im
 
 export default function AccountPage({ section = 'overview' }) {
   const { user, signOut } = useAuth();
+  const { pathname } = useLocation();
   const [account, setAccount] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -174,7 +175,7 @@ export default function AccountPage({ section = 'overview' }) {
           <strong>{profile.full_name || 'SHOP.CO customer'}</strong>
           <small>{user.email}</small>
           <nav>{navigation.map(([to, label]) => (
-            <NavLink end={to === '/account'} to={to} key={to}>{label}</NavLink>
+            <NavLink end={to === '/account'} to={to} key={to} className={({ isActive }) => isActive || (to === '/account/profile' && pathname === '/account') ? 'active' : undefined}>{label}</NavLink>
           ))}</nav>
         </aside>
 
