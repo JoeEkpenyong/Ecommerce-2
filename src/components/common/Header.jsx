@@ -223,15 +223,11 @@ export default function Header() {
                         <span>{user.email}</span>
                       </div>
                       <div className="account-dropdown-links">
-                        <Link to="/account/profile" onClick={closeMenu}>My Profile</Link>
+                        <Link to="/account" onClick={closeMenu}>My Account</Link>
                         <Link to="/account/orders" onClick={closeMenu}>My Orders</Link>
-                        <Link to="/account/reviews" onClick={closeMenu}>Pending Reviews</Link>
-                        <Link to="/account/disputes" onClick={closeMenu}>Disputes</Link>
-                        <Link to="/wishlist" onClick={closeMenu}>Saved Items</Link>
-                        <Link to="/account/addresses" onClick={closeMenu}>Address Book</Link>
-                        <Link to="/account/notifications" onClick={closeMenu}>Notifications</Link>
-                        <Link to="/account/support-requests" onClick={closeMenu}>Returns &amp; Support</Link>
-                        <Link to="/account/security" onClick={closeMenu}>Sign-in &amp; Security</Link>
+                        <Link to="/account/notifications" onClick={closeMenu}>Inbox</Link>
+                        <Link to="/wishlist" onClick={closeMenu}>Wishlist</Link>
+                        <Link to="/account/vouchers" onClick={closeMenu}>Voucher</Link>
                       </div>
                       {accountMenuError && <p className="account-dropdown-error" role="alert">{accountMenuError}</p>}
                       <button className="account-dropdown-signout" type="button" onClick={handleSignOut}>Log Out</button>
