@@ -27,6 +27,8 @@ export async function getCustomerAccount() {
     disputes,
     reviews,
     refunds,
+    coupons,
+    couponRedemptions,
   ] = await Promise.all([
     client()
       .from('profiles')
@@ -82,8 +84,20 @@ export async function getCustomerAccount() {
       .select('*,orders!inner(order_number,status,user_id)')
       .eq('orders.user_id', user.id)
       .order('created_at', { ascending: false }),
+
+    client()
+      .from('coupons')
+      .select('id,code,description,discount_type,discount_value,minimum_order_amount,maximum_discount_amount,usage_per_customer,starts_at,expires_at,created_at')
+      .eq('active', true)
+      .order('created_at', { ascending: false }),
+
+    client()
+      .from('coupon_redemptions')
+      .select('coupon_id,redeemed_at')
+      .eq('user_id', user.id)
+      .order('redeemed_at', { ascending: false }),
   ]);
-  for (const result of [profile, addresses, orders, wishlist, notifications, returns, disputes, reviews, refunds]) {
+  for (const result of [profile, addresses, orders, wishlist, notifications, returns, disputes, reviews, refunds, coupons, couponRedemptions]) {
     if (result.error) throw result.error;
   }
   return {
@@ -97,6 +111,8 @@ export async function getCustomerAccount() {
     disputes: disputes.data || [],
     reviews: reviews.data || [],
     refunds: refunds.data || [],
+    coupons: coupons.data || [],
+    couponRedemptions: couponRedemptions.data || [],
   };
 }
 
