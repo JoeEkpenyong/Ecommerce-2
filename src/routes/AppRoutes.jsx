@@ -43,6 +43,7 @@ export default function AppRoutes() {
           <Route path="/account/wishlist" element={<AccountPage section="wishlist" />} />
           <Route path="/account/reviews" element={<AccountPage section="reviews" />} />
           <Route path="/account/notifications" element={<AccountPage section="notifications" />} />
+          <Route path="/account/vouchers" element={<AccountPage section="vouchers" />} />
           <Route path="/account/support-requests" element={<SupportRequests />} />
         </Route>
         <Route element={<RequireSupportStaff />}>
