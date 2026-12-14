@@ -199,7 +199,7 @@ export default function Header() {
           <nav className={`main-navigation ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
             {navigationItems.map((item) => item.label?.toLowerCase() === 'shop' ? (
               <div className={`shop-navigation-item ${shopOpen ? 'shop-open' : ''}`} key={item.label}>
-                <button className="shop-dropdown-trigger" type="button" aria-expanded={shopOpen} onClick={() => setShopOpen(!shopOpen)}>
+                <button className="shop-dropdown-trigger" type="button" aria-expanded={shopOpen} onClick={() => { if (window.matchMedia('(hover: none)').matches) setShopOpen((open) => !open); }}>
                   {item.label} <ChevronDownIcon />
                 </button>
                 <div className={`shop-dropdown-menu ${shopOpen ? 'is-open' : ''}`}>
