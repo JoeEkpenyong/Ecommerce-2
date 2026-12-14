@@ -118,10 +118,6 @@
   position: relative;
 }
 
-.shop-navigation-item.shop-open .shop-dropdown-trigger svg {
-  transform: rotate(180deg);
-}
-
 .shop-dropdown-menu {
   position: absolute;
   top: calc(100% + 12px);
@@ -1542,5 +1538,28 @@
   .account-dropdown {
     top: calc(100% + 10px);
     right: -4px;
+  }
+}
+
+
+/* Open the Shop menu on hover for desktop; keep the chevron pointing down. */
+@media (hover: hover) and (min-width: 701px) {
+  .shop-navigation-item:hover .shop-dropdown-menu,
+  .shop-navigation-item:focus-within .shop-dropdown-menu {
+    display: grid;
+  }
+
+  .shop-dropdown-menu {
+    top: 100%;
+    margin-top: 8px;
+  }
+
+  .shop-dropdown-menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -9px;
+    height: 10px;
   }
 }
