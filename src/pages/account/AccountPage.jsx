@@ -22,11 +22,12 @@ import '../../styles/account.css';
 import SkeletonLoader from '../../components/ui/SkeletonLoader.jsx';
 
 const navigation = [
-  ['/account/profile', 'My Profile'],
-  ['/account/orders', 'My Orders'],
-  ['/account/disputes', 'Disputes'],
+  ['/account/profile', 'My ShopCo Account'],
+  ['/account/orders', 'Orders'],
+  ['/account/notifications', 'Inbox'],
+  ['/account/reviews', 'Pending Reviews'],
+  ['/account/vouchers', 'Vouchers'],
   ['/wishlist', 'Wishlist'],
-  ['/account/vouchers', 'Voucher'],
 ];
 
 const blankAddress = {
@@ -201,10 +202,12 @@ export default function AccountPage({ section = 'overview' }) {
               <article><span>Unread updates</span><strong>{account.notifications.filter((item) => !item.read_at).length}</strong><small>New account notifications</small></article>
             </div>
             <div className="account-shortcuts">
-              <Link to="/account/orders"><span className="account-shortcut-icon">▤</span><span><strong>My orders</strong><small>View purchases and order details</small></span><b aria-hidden="true">→</b></Link>
-              <Link to="/account/tracking"><span className="account-shortcut-icon">⌁</span><span><strong>Track an order</strong><small>Follow your delivery progress</small></span><b aria-hidden="true">→</b></Link>
-              <Link to="/account/addresses"><span className="account-shortcut-icon">⌖</span><span><strong>Delivery addresses</strong><small>Manage where we deliver</small></span><b aria-hidden="true">→</b></Link>
-              <Link to="/account/support-requests"><span className="account-shortcut-icon">?</span><span><strong>Returns & support</strong><small>Get help with an order</small></span><b aria-hidden="true">→</b></Link>
+              <Link to="/account/profile"><span className="account-shortcut-icon">☺</span><span><strong>My ShopCo Account</strong><small>Update your name, email and phone number</small></span><b aria-hidden="true">→</b></Link>
+              <Link to="/account/orders"><span className="account-shortcut-icon">▤</span><span><strong>Orders</strong><small>View your order history and order details</small></span><b aria-hidden="true">→</b></Link>
+              <Link to="/account/notifications"><span className="account-shortcut-icon">✉</span><span><strong>Inbox</strong><small>Read your customer notifications</small></span><b aria-hidden="true">→</b></Link>
+              <Link to="/account/reviews"><span className="account-shortcut-icon">★</span><span><strong>Pending Reviews</strong><small>Review products you have purchased</small></span><b aria-hidden="true">→</b></Link>
+              <Link to="/account/vouchers"><span className="account-shortcut-icon">%</span><span><strong>Vouchers</strong><small>View available discount vouchers</small></span><b aria-hidden="true">→</b></Link>
+              <Link to="/wishlist"><span className="account-shortcut-icon">♡</span><span><strong>Wishlist</strong><small>View your saved products</small></span><b aria-hidden="true">→</b></Link>
             </div>
             <div className="account-section-heading"><div><span className="account-eyebrow">YOUR PURCHASES</span><h3>Recent orders</h3></div><Link to="/account/orders">View all orders <span aria-hidden="true">→</span></Link></div>
             <OrderTable orders={account.orders.slice(0, 5)} onCancel={cancelOrder} busy={busy} />
