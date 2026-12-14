@@ -183,7 +183,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 -- Ensure the customer submission guard is attached to every new dispute.
 drop trigger if exists validate_customer_dispute_owner on public.disputes;
