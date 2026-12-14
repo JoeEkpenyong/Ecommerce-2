@@ -26,6 +26,7 @@ const navigation = [
   ['/account/orders', 'My Orders'],
   ['/account/disputes', 'Disputes'],
   ['/wishlist', 'Wishlist'],
+  ['/account/vouchers', 'Voucher'],
 ];
 
 const blankAddress = {
@@ -154,7 +155,8 @@ export default function AccountPage({ section = 'overview' }) {
     tracking: 'Track your orders',
     wishlist: 'My wishlist',
     reviews: 'Product reviews',
-    notifications: 'Notifications',
+    notifications: 'Inbox',
+    vouchers: 'My vouchers',
     'support-requests': 'Returns & support',
   }[section] || 'My account';
 
@@ -357,6 +359,48 @@ export default function AccountPage({ section = 'overview' }) {
               {!item.read_at && <button type="button" disabled={busy} onClick={() => run(() => markCustomerNotificationRead(item.id), 'Notification marked as read.')}>Mark as read</button>}
             </article>)}
             {!account.notifications.length && <p>You have no notifications yet.</p>}
+          </>}
+
+          {section === 'vouchers' && <>
+            <div className="account-overview-intro">
+              <div>
+                <span className="account-eyebrow">EXCLUSIVE SAVINGS</span>
+                <h2>Available vouchers</h2>
+                <p>View discount codes you can use when placing an order.</p>
+              </div>
+            </div>
+            {account.coupons?.length ? <div className="account-vouchers">
+              {account.coupons.map((coupon) => {
+                const usedCount = (account.couponRedemptions || []).filter((redemption) => redemption.coupon_id === coupon.id).length;
+                const remainingUses = Math.max(0, coupon.usage_per_customer - usedCount);
+                const discount = coupon.discount_type === 'percentage'
+                  ? coupon.discount_value + '% off'
+                  : money(coupon.discount_value) + ' off';
+                return <article className="account-voucher-card" key={coupon.id}>
+                  <div>
+                    <span className="account-eyebrow">SHOP.CO VOUCHER</span>
+                    <strong className="account-voucher-discount">{discount}</strong>
+                    <p>{coupon.description || 'Use this code at checkout to save on your order.'}</p>
+                  </div>
+                  <div className="account-voucher-code">
+                    <code>{coupon.code}</code>
+                    <button type="button" onClick={() => {
+                      if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(coupon.code)
+                          .then(() => setNotice('Voucher code copied.'))
+                          .catch(() => setNotice('Copy failed. Please select and copy the voucher code.'));
+                      } else {
+                        setNotice('Please select and copy the voucher code.');
+                      }
+                    }}>Copy code</button>
+                  </div>
+                  <small>Minimum order: {money(coupon.minimum_order_amount || 0)}</small>
+                  {coupon.maximum_discount_amount && <small>Maximum discount: {money(coupon.maximum_discount_amount)}</small>}
+                  <small>{coupon.expires_at ? 'Expires ' + date(coupon.expires_at) : 'No expiry date'}</small>
+                  <small>{remainingUses > 0 ? remainingUses + ' use(s) remaining for your account' : 'You have used this voucher the maximum number of times'}</small>
+                </article>;
+              })}
+            </div> : <p className="account-empty">There are no active vouchers available right now. Please check again later.</p>}
           </>}
         </section>
       </div>
