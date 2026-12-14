@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from '../components/common/Header.jsx';
 import Footer from '../components/common/Footer.jsx';
-import FloatingCart from '../components/common/FloatingCart.jsx';
 
 export default function StorefrontLayout() {
   const { pathname } = useLocation();
@@ -18,7 +17,6 @@ export default function StorefrontLayout() {
     <>
       {!hideHeaderAndFooter && <Header />}
       <main><Outlet /></main>
-      {!isCartPage && !isCheckoutPage && <FloatingCart />}
       {!hideHeaderAndFooter && <Footer />}
     </>
   );
