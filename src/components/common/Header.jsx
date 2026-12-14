@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { readCart } from '../../data/products.js';
@@ -87,6 +87,7 @@ export default function Header() {
   const [shopOpen, setShopOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
   const [accountMenuError, setAccountMenuError] = useState('');
   const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [cartCount, setCartCount] = useState(() =>
@@ -111,6 +112,26 @@ export default function Header() {
   useEffect(() => {
     fetchPublishedHomepageContent().then(setHomepageContent).catch(() => setHomepageContent(null));
   }, []);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setAccountMenuOpen(false);
+    };
+
+    document.addEventListener('pointerdown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [accountMenuOpen]);
 
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
@@ -203,7 +224,7 @@ export default function Header() {
               <CartIcon />
               <span className="cart-count-badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>
             </Link>
-            <div className="account-menu-wrap">
+            <div className="account-menu-wrap" ref={accountMenuRef}>
               <button
                 className="icon-button account-link"
                 type="button"
