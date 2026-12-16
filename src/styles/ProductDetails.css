@@ -52,7 +52,6 @@
 .pd-main-image {
   overflow: hidden;
   aspect-ratio: 0.92;
-  max-height: 460px;
   border-radius: 20px;
   background: #f0f0f0;
 }
@@ -514,7 +513,6 @@
   .pd-main-image {
     grid-row: 1;
     aspect-ratio: 1 / 1.05;
-    max-height: 360px;
     border-radius: 16px;
   }
 
