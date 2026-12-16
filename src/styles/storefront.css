@@ -844,6 +844,11 @@
   gap: 8px;
 }
 
+.payment-methods .payment-logo-paypal,
+.payment-methods .payment-logo-apple {
+  cursor: pointer;
+}
+
 .payment-methods span {
   display: inline-flex;
   min-width: 42px;
